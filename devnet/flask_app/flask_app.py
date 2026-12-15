@@ -13,7 +13,7 @@ microweb_app = Flask(__name__)
 
 # Zichtbaar versienummer op de startpagina. Pas dit aan (bv. "Versie 2"),
 # commit + push en deploy opnieuw: zo toon je een update via GitHub.
-APP_VERSION = "Versie 1"
+APP_VERSION = "Versie 2"
 
 # Standaardlocatie: Brussel (aan te passen via ?city=..&lat=..&lon=..)
 DEFAULT_CITY = os.environ.get("CITY", "Brussel")
