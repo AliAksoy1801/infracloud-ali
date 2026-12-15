@@ -103,4 +103,4 @@ bash labvm/show_db.sh
 bash labvm/test_persistence.sh
 bash flask_app_login/test_script_flask_app_login.sh 10.123.0.254 5051
 ```
-Resultaten: [docs/TESTRESULTATEN.md](docs/TESTRESULTATEN.md). Uitleg bij alles: [docs/UITLEG.md](docs/UITLEG.md).
+Resultaten: [docs/TESTRESULTATEN.md](docs/TESTRESULTATEN.md). DevNet-sandbox: [docs/SANDBOX.md](docs/SANDBOX.md). Uitleg bij alles: [docs/UITLEG.md](docs/UITLEG.md).

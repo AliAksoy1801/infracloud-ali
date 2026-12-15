@@ -1,56 +1,61 @@
 # TESTRESULTATEN
 
-Legende: **OK** = getest en geslaagd · **NIET OK** = getest en mislukt · **TE DOEN** = nog uit te voeren in het CML-lab.
+Legende: **OK** = getest en geslaagd · **NIET OK** = getest en mislukt · **TE DOEN** = nog zelf uit te voeren.
 
-Testomgeving 15/12/2026 (Claude Code): Windows-laptop, Python 3.14 in een venv, git-bash.
-De CML-server (10.123.0.254) was niet bereikbaar en Docker Desktop kon niet starten (geen WSL),
-daarom staan de server-, Docker- en netwerktests nog op **TE DOEN**. Vul de kolom "werkelijk" in tijdens het lab.
+Testomgevingen op 15/12/2026:
+- **A. Lokaal:** Windows-laptop, Python 3.14 in een venv, Git Bash.
+- **B–D. Cisco DevNet CML-sandbox** (CML 2.7.2, 10.10.20.161), lab "Flask Deploy Ali (venv + Docker)":
+  router-1 extern `10.10.20.171` (Ethernet0/0), server ubuntu-te `10.123.0.254` (Ubuntu 24.04, Python 3.12.3),
+  externe client = mijn pc via VPN (`192.168.254.11`). Scripts gestart vanaf de pc met
+  `SERVER_IP=10.10.20.171 SSH_PORT=2222` (SSH via Static PAT 2222 → 10.123.0.254:22). Details: [SANDBOX.md](SANDBOX.md).
 
-## A. Lokaal (venv) – uitgevoerd
-
-| # | Test | Commando | Verwacht | Werkelijk | Resultaat |
-|---|---|---|---|---|---|
-| A1 | flask_app start in venv | `python -u flask_app.py` | luistert op 0.0.0.0:5050 | gestart, HTTP 200 op `/health` | OK |
-| A2 | Versienummer zichtbaar | `curl -s 127.0.0.1:5050 \| grep version` | `Versie 1` | `<p class="version" id="version">Versie 1</p>` | OK |
-| A3 | Login-app start, maakt DB | `DATABASE_PATH=.../flask_data/login/users.db python -u flask_app_login.py` | users.db aangemaakt incl. map | map + `users.db` (20 kB) aangemaakt | OK |
-| A4 | API v1/v2 + login geldig/ongeldig | `bash test_script_flask_app_login.sh 127.0.0.1 5051` | v2 juist 200, fout 401 | 200 / 401 | OK |
-| A5 | Web-signup | `curl -X POST -d "username=demo_ali&password=…&confirm=…" :5051/signup` | 302 → /login | 302 → /login | OK |
-| A6 | Web-login geldig | `curl -c cj -X POST -d … :5051/login` | 302 → /account, "Welkom, demo_ali!" | idem | OK |
-| A7 | Web-login ongeldig | `curl -X POST -d "…password=fout" :5051/login` | "Ongeldige gebruikersnaam of wachtwoord." | idem | OK |
-| A8 | Persistentie (venv) | app stoppen + herstarten met zelfde `DATABASE_PATH`, opnieuw inloggen | 302 → /account | 302 → /account | OK |
-| A9 | Syntax van alle scripts | `for f in labvm/*.sh server/*.sh; do bash -n $f; done` | geen fouten | 11 x "syntax OK" | OK |
-| A10 | set -e | `bash -c 'set -e; false; echo "dit zie je niet"'` | geen tekst, exitcode 1 | geen tekst | OK |
-
-## B. CML-server – venv (TE DOEN)
-
-| # | Test | Commando (LABVM) | Verwacht | Werkelijk | Resultaat |
-|---|---|---|---|---|---|
-| B1 | SSH zonder wachtwoord | `ssh -o BatchMode=yes cisco@10.123.0.254 hostname` | hostname | | TE DOEN |
-| B2 | sudo zonder wachtwoord | `ssh cisco@10.123.0.254 'sudo -n true' && echo OK` | OK | | TE DOEN |
-| B3 | Internet op server | `ssh cisco@10.123.0.254 'ping -c 3 8.8.8.8; curl -I https://github.com'` | 0% loss, HTTP 200 | | TE DOEN |
-| B4 | deploy_venv.sh | `bash labvm/deploy_venv.sh` | 2x HTTP 200, commit = GitHub | | TE DOEN |
-| B5 | 2de uitvoering | `bash labvm/deploy_venv.sh` | geen fout | | TE DOEN |
-| B6 | prep_venv 2de keer | `ssh … 'bash ~/infracloud-ali/devnet/server/prep_venv.sh'` | "already satisfied" | | TE DOEN |
-| B7 | Eén app stoppen | `ssh … 'bash ~/infracloud-ali/devnet/server/stop_venv.sh flask_app'` + curl :5051 | 5051 blijft 200 | | TE DOEN |
-
-## C. CML-server – Docker (TE DOEN)
-
-| # | Test | Commando (LABVM) | Verwacht | Werkelijk | Resultaat |
-|---|---|---|---|---|---|
-| C1 | deploy_docker.sh | `bash labvm/deploy_docker.sh` | 2 containers Up, 2x HTTP 200 | | TE DOEN |
-| C2 | 2de uitvoering | `bash labvm/deploy_docker.sh` | "bestaat -> stoppen en verwijderen", geen fout | | TE DOEN |
-| C3 | Persistentie (docker rm) | `bash labvm/test_persistence.sh` | login na redeploy HTTP 200 | | TE DOEN |
-| C4 | volume rm + restore | `bash labvm/test_persistence.sh --volume` | 401 na volume rm, 200 na restore | | TE DOEN |
-| C5 | Database tonen | `bash labvm/show_db.sh` | gebruikers + verkorte hash | | TE DOEN |
-| C6 | Status | `bash labvm/status.sh` | 6 blokken, 2x HTTP 200 | | TE DOEN |
-
-## D. Netwerk (TE DOEN – zelf uitvoeren)
+## A. Lokaal (venv)
 
 | # | Test | Commando | Verwacht | Werkelijk | Resultaat |
 |---|---|---|---|---|---|
-| D1 | Server localhost | `ssh cisco@10.123.0.254 'curl -s -o /dev/null -w "%{http_code}" localhost:5050'` | 200 | | TE DOEN |
-| D2 | Interne client (Alpine) | `curl -s 10.123.0.254:5050 \| grep Versie` en `curl -s -o /dev/null -w "%{http_code}" 10.123.0.254:5051/login` | Versie 1 / 200 | | TE DOEN |
-| D3 | Externe client flask_app | `curl -s http://<EXT-IP>:50505 \| grep Versie` | Versie 1 | | TE DOEN |
-| D4 | Externe client login | `bash flask_app_login/test_script_flask_app_login.sh <EXT-IP> 50506` | 200 / 401 | | TE DOEN |
-| D5 | NAT-tabel | router: `show ip nat translations` | static 50505/50506 + dynamische regels | | TE DOEN |
-| D6 | Update Versie 2 | edit + `git push` + `bash labvm/deploy_docker.sh`, dan D3 | Versie 2, login werkt nog | | TE DOEN |
+| A1 | flask_app start in venv | `python -u flask_app.py` | luistert op 0.0.0.0:5050 | HTTP 200 op `/health` | OK |
+| A2 | Versienummer zichtbaar | `curl -s 127.0.0.1:5050 \| grep version` | `Versie 1` | `Versie 1` | OK |
+| A3 | Login-app maakt DB | `DATABASE_PATH=…/flask_data/login/users.db python -u flask_app_login.py` | map + users.db aangemaakt | aangemaakt (20 kB) | OK |
+| A4 | Web-login geldig / ongeldig | `curl -X POST -d … :5051/login` | 302 → /account / "Ongeldige…" | idem | OK |
+| A5 | Persistentie venv | app herstarten met zelfde `DATABASE_PATH` | login blijft werken | 302 → /account | OK |
+| A6 | set -e | `bash -c 'set -e; false; echo "dit zie je niet"'` | geen tekst, exitcode 1 | geen tekst, exitcode 1 | OK |
+
+## B. CML-server – venv
+
+| # | Test | Commando (pc) | Verwacht | Werkelijk | Resultaat |
+|---|---|---|---|---|---|
+| B1 | SSH zonder wachtwoord | `ssh -p 2222 -o BatchMode=yes cisco@10.10.20.171 hostname` | hostname | `ubuntu-te` | OK |
+| B2 | sudo zonder wachtwoord | `… 'sudo -n true' && echo OK` | OK | `sudo-ok` | OK |
+| B3 | 1ste deploy_venv.sh | `bash labvm/deploy_venv.sh` | 2x HTTP 200, commit = GitHub | git clone, venvs gemaakt, PID 6177/6233, 2x HTTP 200, `Versie 1`, commit 725f35e = GitHub | OK |
+| B4 | set -e in de praktijk | 1ste poging deploy_venv.sh | script stopt bij een fout | stopte bij `apt-get update` (kapotte Docker-bron van cloud-init); apps niet gestart | OK (gedrag zoals bedoeld) |
+| B5 | 2de uitvoering | `bash labvm/deploy_venv.sh` | geen fout | exit 0; "Requirement already satisfied"; oude PID's netjes gestopt, nieuwe 7084/7140 | OK |
+| B6 | Poort vrij na stop | `stop_venv.sh` | "poort … is vrij" | `flask_app gestopt, poort 5050 is vrij` | OK |
+
+## C. CML-server – Docker
+
+| # | Test | Commando (pc) | Verwacht | Werkelijk | Resultaat |
+|---|---|---|---|---|---|
+| C1 | prep_docker.sh | (stap 1 van deploy_docker.sh) | docker.io geïnstalleerd, hello-world | "Docker ontbreekt -> docker.io installeren", hello-world OK | OK |
+| C2 | 1ste deploy_docker.sh | `bash labvm/deploy_docker.sh` | 2 containers Up, 2x HTTP 200 | images 203 MB / 198 MB; "bestaat nog niet"; 2x Up; 2x HTTP 200; commit = GitHub | OK |
+| C3 | 2de uitvoering | `bash labvm/deploy_docker.sh` | geen fout, oude containers vervangen | exit 0; backup `users_docker_20261215_215008.db`; "bestaat -> stoppen en verwijderen"; 15 lagen CACHED | OK |
+| C4 | Persistentie (docker rm) | `bash labvm/test_persistence.sh` | login na redeploy 200 | container-ID 123df330214f → 9d9a472e7ebb, login HTTP 200 | OK |
+| C5 | volume rm + restore | `bash labvm/test_persistence.sh --volume` | 401 na volume rm, 200 na restore | 401 na `docker volume rm`, 200 na `docker cp` backup + restart | OK |
+| C6 | Volume tonen | `docker volume ls` / `inspect` | flask_login_data | Mountpoint `/var/lib/docker/volumes/flask_login_data/_data` | OK |
+| C7 | Database tonen | `bash labvm/show_db.sh` | gebruikers + verkorte hash | `persist_225056 … logins 3 hash 21c86388483c...` | OK |
+| C8 | Status | `bash labvm/status.sh` | 6 blokken, 2x HTTP 200 | exit 0, 2x HTTP 200, 1 gebruiker in volume | OK |
+
+## D. Netwerk en update
+
+| # | Test | Commando | Verwacht | Werkelijk | Resultaat |
+|---|---|---|---|---|---|
+| D1 | Server localhost | `curl localhost:5050` / `:5051` (op server) | 200 | 200 / 200 | OK |
+| D2 | Intern serveradres | `curl 10.123.0.254:5050` (op server) | Versie X | `Versie 2` (tijdens update-test), :5051/login 200 | OK |
+| D3 | Router → server | router-1: `ping 10.123.0.254` | !!!!! | 100 % (5/5) | OK |
+| D4 | Interne client Alpine | client-1: `curl -s 10.123.0.254:5050 \| grep Versie` | Versie 1 | console vraagt login (wachtwoord niet door Claude ingevuld) | TE DOEN |
+| D5 | Externe client flask_app | pc: `curl http://10.10.20.171:50505` | Versie 1 | `Versie 1`, "Called via IP Gateway: 192.168.254.11" | OK |
+| D6 | Externe client login | pc: `bash flask_app_login/test_script_flask_app_login.sh 10.10.20.171 50506` | 200 / 401 | juist wachtwoord HTTP 200, fout wachtwoord HTTP 401 | OK |
+| D7 | NAT-tabel | router-1: `show ip nat translations \| include 505` | static 50505/50506 | `tcp 10.10.20.171:50505 10.123.0.254:5050 192.168.254.11:65476 …` | OK |
+| D8 | Dynamic PAT (overload) | router-1: `show ip nat translations` | 10.123.0.254 → 10.10.20.171:poort | `udp 10.10.20.171:4802 10.123.0.254:56161 1.1.1.1:53` | OK |
+| D9 | Update Versie 2 | edit + `git push` + `deploy_docker.sh` | extern Versie 2, login werkt | vóór: Versie 1 → na: `Versie 2`; commit 764fa00 = GitHub; login HTTP 200; 11 lagen CACHED | OK |
+| D10 | Terug naar Versie 1 | idem | Versie 1 | `Versie 1`, commit 8b09e49 | OK |
+| D11 | Internet op server | `curl -I https://github.com` | 200 | alleen via proxy-tunnel (sandbox heeft geen internet voor lab-nodes) | OK (via tunnel) |

@@ -1,5 +1,12 @@
 # DEMO-SPIEKBRIEF (evaluatie)
 
+## Variant DevNet-sandbox (getest op 15/12)
+Server via router: `export SERVER_IP=10.10.20.171 SSH_PORT=2222` (in elke Git Bash-terminal).
+Extern IP = `10.10.20.171` → `http://10.10.20.171:50505` en `http://10.10.20.171:50506/login`.
+Twee terminals open laten (internet voor de server, zie [SANDBOX.md](SANDBOX.md)):
+`python sandbox/mini_proxy.py` en `ssh -p 2222 -N -R 0.0.0.0:3128:127.0.0.1:3128 cisco@10.10.20.171`.
+Overal waar hieronder `ssh cisco@10.123.0.254` staat: `ssh -p 2222 cisco@10.10.20.171`.
+
 ## Vóór de evaluatie klaarzetten (±20 min)
 1. CML: lab starten (router-1, switch, server, Alpine), wachten tot alles groen is.
 2. Router-console: `show ip interface brief` → noteer **extern IP Ethernet0/0** = `<EXT-IP>`.
