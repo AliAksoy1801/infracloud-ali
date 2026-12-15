@@ -1,7 +1,10 @@
+# Bestanden die NIET in git/GitHub mogen
+*.db
+data/
 venv/
 .venv/
 __pycache__/
 *.pyc
-data/
-*.db
+*.log
+*.pid
 .env

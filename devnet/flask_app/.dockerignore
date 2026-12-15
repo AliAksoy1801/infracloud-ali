@@ -1,6 +1,13 @@
+# Bestanden die NIET in de Docker-image mogen (build context kleiner, geen geheimen of data)
+*.db
+data/
 venv/
 .venv/
 __pycache__/
 *.pyc
-data/
+*.log
+*.pid
+.env
 .git/
+Dockerfile
+.dockerignore
