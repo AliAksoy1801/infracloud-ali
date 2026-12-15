@@ -25,7 +25,7 @@ fi
 if ssh $SSH_OPTS "$SERVER" true 2>/dev/null; then
     echo "Inloggen zonder wachtwoord werkt al"
 else
-    ssh-copy-id -o StrictHostKeyChecking=accept-new "$SERVER"
+    ssh-copy-id -p "$SSH_PORT" -o StrictHostKeyChecking=accept-new "$SERVER"
 fi
 
 # 3. Testen
@@ -34,5 +34,5 @@ if remote 'sudo -n true' 2>/dev/null; then
     echo "OK: sudo werkt zonder wachtwoord"
 else
     echo "LET OP: sudo vraagt een wachtwoord. Voer dit één keer uit (typ het wachtwoord):"
-    echo "  ssh -t $SERVER \"echo '$SERVER_USER ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/$SERVER_USER-nopasswd\""
+    echo "  ssh -t -p $SSH_PORT $SERVER \"echo '$SERVER_USER ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/$SERVER_USER-nopasswd\""
 fi

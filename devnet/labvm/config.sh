@@ -12,10 +12,14 @@
 SERVER_USER="${SERVER_USER:-cisco}"
 SERVER_IP="${SERVER_IP:-10.123.0.254}"
 SERVER="$SERVER_USER@$SERVER_IP"
+# SSH-poort: 22 als je rechtstreeks op de server kan (LABVM in het interne netwerk).
+# Via de router (DevNet-sandbox): extern IP van router-1 + poort 2222 (Static PAT 2222 -> 10.123.0.254:22), bv.:
+#   SERVER_IP=10.10.20.xxx SSH_PORT=2222 bash labvm/deploy_docker.sh
+SSH_PORT="${SSH_PORT:-22}"
 
 # SSH-opties: BatchMode=yes = nooit om een wachtwoord vragen (we gebruiken een SSH-sleutel),
 # ConnectTimeout = niet eindeloos wachten als de server niet bereikbaar is
-SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new"
+SSH_OPTS="-p $SSH_PORT -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new"
 
 # --- GitHub ---
 REPO_URL="${REPO_URL:-https://github.com/AliAksoy1801/infracloud-ali.git}"
