@@ -74,5 +74,5 @@ done
 
 log "Klaar. Python in de venvs:"
 for APP in $APPS; do
-    "$VENV_DIR/$APP/bin/python" -c 'import sys, flask; print("  ", sys.executable, "Flask", flask.__version__)'
+    "$VENV_DIR/$APP/bin/python" -c 'import sys, importlib.metadata as m; print("  ", sys.executable, "Flask", m.version("flask"))'
 done
