@@ -8,7 +8,11 @@
 #       last_login, num_logins) en pagina om het wachtwoord te wijzigen.
 #   TEST /delete/all            alle testrecords wissen
 #
-# Draait via HTTPS (self-signed "adhoc" certificaat) op poort 5555.
+# Draait via HTTP op poort 5051 (instelbaar met PORT).
+# Omgevingsvariabelen:
+#   DATABASE_PATH  pad naar de SQLite-database (standaard data/users.db naast deze app)
+#   SECRET_KEY     sleutel voor de sessie-cookies (nooit in git!)
+#   SSL=adhoc      optioneel HTTPS met self-signed certificaat (vereist: pip install cryptography)
 import datetime
 import hashlib
 import hmac
@@ -26,7 +30,8 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_NAME = os.environ.get("DB_PATH", os.path.join(BASE_DIR, "data", "user.db"))
+# Database buiten de code houden: bij een nieuwe deployment blijft de data bestaan
+DB_NAME = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "data", "users.db"))
 PBKDF2_ITERATIONS = 200_000
 
 
@@ -292,6 +297,7 @@ init_db()
 # MAIN
 # --------------------------------------------------
 if __name__ == "__main__":
-    # SSL=off om zonder HTTPS te draaien (bv. achter een reverse proxy)
-    ssl = None if os.environ.get("SSL", "adhoc") == "off" else "adhoc"
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5555)), ssl_context=ssl)
+    # Standaard gewone HTTP. SSL=adhoc zet HTTPS aan (self-signed, vereist cryptography).
+    ssl = "adhoc" if os.environ.get("SSL", "off") == "adhoc" else None
+    # 0.0.0.0 = alle netwerkkaarten; debug=False = geen reloader, 1 proces, juiste PID
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5051)), ssl_context=ssl, debug=False)

@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
-# Test script voor flask_app_login.py (curl). De app moet draaien.
-# Gebruik:  bash test_script_flask_app_login.sh [host]   (standaard 127.0.0.1)
+# Testscript voor flask_app_login (curl), zoals in de les. De app moet draaien.
+# Waar:     overal waar curl staat (LABVM, CML-server, Alpine-client)
+# Gebruik:  bash test_script_flask_app_login.sh [host] [poort]
+#           bv. bash test_script_flask_app_login.sh 10.123.0.254 5051
+# Let op:   dit script wist GEEN gebruikers meer (vroeger: /delete/all),
+#           zodat de persistente database intact blijft.
 HOST="${1:-127.0.0.1}"
-URL="https://$HOST:5555"
-# -k / --insecure: self-signed certificaat niet verifiëren
-INSECURE_USER="ABCDEFG"
-INSECURE_PW="123456789"
-SECURE_USER="RMNOPQR"
-SECURE_PW="123456789"
+PORT="${2:-5051}"
+URL="http://$HOST:$PORT"
+INSECURE_USER="testv1_$RANDOM"
+SECURE_USER="testv2_$RANDOM"
+PW="123456789"
 
-echo "Deleting all test records"
-curl -sk -X DELETE "$URL/delete/all"
+echo "1) Nieuwe gebruiker v1 (wachtwoord in klare tekst, ONVEILIG)"
+curl -s -X POST -F "username=$INSECURE_USER" -F "password=$PW" "$URL/signup/v1"
+echo "2) Login v1"
+curl -s -X POST -F "username=$INSECURE_USER" -F "password=$PW" "$URL/login/v1"
 
-echo "Creating new user v1 insecure"
-curl -sk -X POST -F "username=$INSECURE_USER" -F "password=$INSECURE_PW" "$URL/signup/v1"
-echo "Testing login v1"
-curl -sk -X POST -F "username=$INSECURE_USER" -F "password=$INSECURE_PW" "$URL/login/v1"
-
-echo "Creating new user v2 secure"
-curl -sk -X POST -F "username=$SECURE_USER" -F "password=$SECURE_PW" "$URL/signup/v2"
-echo "Testing login v2"
-curl -sk -X POST -F "username=$SECURE_USER" -F "password=$SECURE_PW" "$URL/login/v2"
-echo "Testing login v2 with wrong password"
-curl -sk -X POST -F "username=$SECURE_USER" -F "password=wrong" "$URL/login/v2"
+echo "3) Nieuwe gebruiker v2 (salted hash, VEILIG)"
+curl -s -X POST -F "username=$SECURE_USER" -F "password=$PW" "$URL/signup/v2"
+echo "4) Login v2 met juist wachtwoord   (verwacht: successful, HTTP 200)"
+curl -s -w "   -> HTTP %{http_code}\n" -X POST -F "username=$SECURE_USER" -F "password=$PW" "$URL/login/v2"
+echo "5) Login v2 met fout wachtwoord    (verwacht: Invalid, HTTP 401)"
+curl -s -w "   -> HTTP %{http_code}\n" -X POST -F "username=$SECURE_USER" -F "password=fout" "$URL/login/v2"

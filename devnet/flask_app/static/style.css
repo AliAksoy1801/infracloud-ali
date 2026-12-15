@@ -5,3 +5,4 @@ nav a { margin-right: 1rem; }
 #clock { font-size: 1.4rem; }
 form input { padding: .3rem; }
 small { color: #4a5563; }
+.version { display: inline-block; background: #1e6f3f; color: #fff; padding: .2rem .7rem; border-radius: 4px; font-weight: bold; }
