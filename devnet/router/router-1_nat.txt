@@ -1,0 +1,78 @@
+! =====================================================================
+! router-1_nat.txt - NAT/PAT-configuratie voor router-1 in CML
+! Waar:  op de Cisco-router in CML (console in de CML-webinterface)
+! Hoe:   enable -> configure terminal -> blokken plakken -> end -> write memory
+!
+! INVULVELDEN (controleer met "show ip interface brief"):
+!   <<BUITEN>>  = Ethernet0/0   interface naar de External Connector (internet/LABVM)
+!   <<BINNEN>>  = Ethernet0/1   interface naar het interne netwerk 10.123.0.0/24
+!   <<SERVER>>  = 10.123.0.254  CML Linux-server
+!   Regels met ! zijn commentaar en worden door IOS genegeerd.
+!
+! Netwerkpad:
+!   externe client -> router <<BUITEN>> (extern IP):50505 -> Static PAT
+!   -> server 10.123.0.254:5050 -> Docker -p 5050:5050 -> container:5050 -> Flask
+! =====================================================================
+enable
+configure terminal
+!
+! ---------------------------------------------------------------------
+! 1. Welke kant is binnen en welke buiten?
+!    NAT vertaalt alleen verkeer dat van een "inside" naar een "outside"
+!    interface gaat (of omgekeerd).
+! ---------------------------------------------------------------------
+interface Ethernet0/0
+ ip nat outside
+ exit
+interface Ethernet0/1
+ ip nat inside
+ exit
+!
+! ---------------------------------------------------------------------
+! 2. Dynamic NAT/PAT ("overload"): de server en de Alpine-client kunnen
+!    naar internet (apt, pip, git clone, docker pull, weer-API).
+!    access-list 1 = WELKE bronadressen vertaald mogen worden (heel 10.123.0.0/24)
+!    0.0.0.255 is een wildcard-masker (= /24).
+!    "interface Ethernet0/0 overload" = gebruik het IP van de buiten-interface,
+!    en onderscheid de sessies op poortnummer (PAT = Port Address Translation).
+! ---------------------------------------------------------------------
+access-list 1 permit 10.123.0.0 0.0.0.255
+ip nat inside source list 1 interface Ethernet0/0 overload
+!
+! ---------------------------------------------------------------------
+! 3. Static PAT (port forwarding): verkeer van buiten naar de apps.
+!    Lees: "binnen-adres 10.123.0.254 poort 5050 is van buiten bereikbaar
+!    op het IP van Ethernet0/0, poort 50505".
+!    Extern 50505/50506 i.p.v. 5050/5051: in CML is 5050 extern gereserveerd,
+!    en extern mag een ander poortnummer zijn dan intern.
+! ---------------------------------------------------------------------
+ip nat inside source static tcp 10.123.0.254 5050 interface Ethernet0/0 50505
+ip nat inside source static tcp 10.123.0.254 5051 interface Ethernet0/0 50506
+!
+end
+write memory
+!
+! =====================================================================
+! CONTROLECOMMANDO'S (in privileged EXEC, dus na "enable")
+! =====================================================================
+! show ip interface brief
+!     -> zijn Ethernet0/0 en Ethernet0/1 "up/up"? Welk IP heeft Ethernet0/0
+!        (= extern IP waarmee je de apps opent)?
+! show ip route
+!     -> is er een default route (S* 0.0.0.0/0 of via DHCP)? Zonder default
+!        route geraakt de server niet op internet.
+! show running-config | include nat
+!     -> staan "ip nat inside/outside" en de 3 "ip nat inside source"-regels erin?
+! show ip nat translations
+!     -> de vertalingen. Static PAT staat er altijd ("tcp <extern-IP>:50505
+!        10.123.0.254:5050"). Na een ping/curl van de server zie je ook
+!        dynamische regels (icmp/tcp met wisselende poorten).
+! show ip nat statistics
+!     -> aantal vertalingen, hits/misses, welke interfaces inside/outside zijn.
+!
+! WEER WEGHALEN / EXTERNE POORT WIJZIGEN (vraag 20), bv. flask_app naar 50600:
+! configure terminal
+!  no ip nat inside source static tcp 10.123.0.254 5050 interface Ethernet0/0 50505
+!  ip nat inside source static tcp 10.123.0.254 5050 interface Ethernet0/0 50600
+! end
+! clear ip nat translation *
