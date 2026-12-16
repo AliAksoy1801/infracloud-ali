@@ -6,6 +6,8 @@ Extern IP = `10.10.20.171` → `http://10.10.20.171:50505` en `http://10.10.20.1
 Twee terminals open laten (internet voor de server, zie [SANDBOX.md](SANDBOX.md)):
 `python sandbox/mini_proxy.py` en `ssh -p 2222 -N -R 0.0.0.0:3128:127.0.0.1:3128 cisco@10.10.20.171`.
 Overal waar hieronder `ssh cisco@10.123.0.254` staat: `ssh -p 2222 cisco@10.10.20.171`.
+Plakken in de CML-console geeft `^[[200~cd: command not found`? Dat zijn extra tekens van "bracketed paste".
+Oplossing (eenmalig op de server): `echo "set enable-bracketed-paste off" >> ~/.inputrc`, daarna opnieuw inloggen. Of typ het commando met de hand.
 
 ## Vóór de evaluatie klaarzetten (±20 min)
 1. CML: lab starten (router-1, switch, server, Alpine), wachten tot alles groen is.
