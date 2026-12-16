@@ -31,6 +31,7 @@ devnet/
 ├── server/                  scripts die op de CML-server draaien
 │   ├── prep_venv.sh         software + mappen + venvs + dependencies
 │   ├── start_venv.sh <app>  één app starten met nohup, PID bewaren
+│   ├── vraag4_poort_vrijmaken.sh  evaluatievraag 4 in één script (poort vrijmaken voor Docker)
 │   ├── stop_venv.sh <app>   één app stoppen via het PID-bestand
 │   └── prep_docker.sh       Docker installeren/controleren
 ├── router/router-1_nat.txt  Cisco IOS: NAT/PAT + controlecommando's

@@ -65,3 +65,4 @@ Testomgevingen op 15/12/2026:
 | D11 | Internet op server | `curl -I https://github.com` | 200 | alleen via proxy-tunnel (sandbox heeft geen internet voor lab-nodes) | OK (via tunnel) |
 | D12 | Alles in één script | `bash labvm/test_alles.sh` | 22 OK, exit 0 | 22 OK, 0 NIET OK, exit 0; met fout `EXT_IP`: 16 OK, 6 NIET OK, exit 1 | OK |
 | D13 | Eén script op ubuntu-te | op server: `bash labvm/test_alles.sh` | 19 OK, exit 0 | 19 OK, 0 NIET OK, exit 0; extern overgeslagen (geen hairpin NAT: `curl 10.10.20.171:50505` vanaf server = 000) | OK |
+| D14 | Vraag 4 in één script | op server: `bash server/vraag4_poort_vrijmaken.sh --snel` (2x) en `--docker-terug` | PID-check OK, 5050 vrij, login 200 zelfde PID, herstel | 1ste en 2de run exit 0; login-PID 40403 voor = na; `--docker-terug` → containers Up; daarna `test_alles.sh` 22 OK | OK |

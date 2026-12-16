@@ -234,7 +234,8 @@ bash test_script_flask_app_login.sh 127.0.0.1 5051
 (d) *Wat doet `source config.sh`?* → Voert het uit in de **huidige** shell, zodat de variabelen beschikbaar blijven.
 
 **4. Poort van een venv-app vrijmaken voor Docker zonder de andere te storen; daarna herstellen.**
-(a) Op ubuntu-te (`cd ~/infracloud-ali/devnet`). Beginsituatie: beide apps in venv.
+**Alles in één script (op ubuntu-te):** `cd ~/infracloud-ali/devnet && bash server/vraag4_poort_vrijmaken.sh`. Het zet zelf de beginsituatie klaar (beide apps in venv), voert stap 1–6 uit met een pauze na elke stap (Enter = verder, `--snel` = zonder pauzes) en controleert zelf: PID-bestand = proces op 5050, poort vrij, login-app 200 met **zelfde PID**. Na de demo: `bash server/vraag4_poort_vrijmaken.sh --docker-terug`. De testcontainer heet `test-app`, zodat de echte container `flask-app` (gestopt) blijft bestaan.
+(a) De commando's met de hand, op ubuntu-te (`cd ~/infracloud-ali/devnet`). Beginsituatie: beide apps in venv.
 ```bash
 # 1. PID en proces controleren VÓÓR het stoppen (stop ik wel het juiste proces?)
 cat ~/flask_run/flask_app.pid
