@@ -9,6 +9,15 @@ Overal waar hieronder `ssh cisco@10.123.0.254` staat: `ssh -p 2222 cisco@10.10.2
 Plakken in de CML-console geeft `^[[200~cd: command not found`? Dat zijn extra tekens van "bracketed paste".
 Oplossing (eenmalig op de server): `echo "set enable-bracketed-paste off" >> ~/.inputrc`, daarna opnieuw inloggen. Of typ het commando met de hand.
 
+**Korte commando's op ubuntu-te** (staan in `~/.bashrc`; na opnieuw inloggen of `source ~/.bashrc`). Typ ze met de hand, niets plakken:
+| Typ | Doet |
+|---|---|
+| `vraag4` | evaluatievraag 4: poort 5050 vrijmaken voor Docker, login-app niet storen, herstellen |
+| `vraag8` | evaluatievraag 8: venv maken, `which python` + `sys.executable` bewijzen |
+| `testalles` | alle checks (19 op de server) |
+| `naardocker` | na `vraag4`: beide apps terug in Docker |
+Instellen op een nieuwe server: `echo 'alias vraag4="bash ~/infracloud-ali/devnet/server/vraag4_poort_vrijmaken.sh"' >> ~/.bashrc` (idem voor de andere).
+
 ## Vóór de evaluatie klaarzetten (±20 min)
 1. CML: lab starten (router-1, switch, server, Alpine), wachten tot alles groen is.
 2. Router-console: `show ip interface brief` → noteer **extern IP Ethernet0/0** = `<EXT-IP>`.
