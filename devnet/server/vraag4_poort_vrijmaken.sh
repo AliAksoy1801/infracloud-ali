@@ -6,7 +6,7 @@
 #   en daarna de beginsituatie herstellen.
 # Waar:    op de server ubuntu-te
 # Starten: cd ~/infracloud-ali/devnet && bash server/vraag4_poort_vrijmaken.sh demo
-#          bash server/vraag4_poort_vrijmaken.sh herstel        (na de demo: apps weer in Docker)
+#          bash server/vraag4_poort_vrijmaken.sh docker         (na de demo: apps weer in Docker; "herstel" mag ook)
 #          (zonder woord = demo; "herstel" = hetzelfde als --docker-terug)
 #          bash server/vraag4_poort_vrijmaken.sh --snel          (zonder pauzes)
 #          bash server/vraag4_poort_vrijmaken.sh --docker-terug  (achteraf: apps weer in Docker)
@@ -50,7 +50,7 @@ if [ "$1" = "demo" ]; then
 fi
 
 # --- Extra: na de demo de apps terug in Docker zetten ---
-if [ "$1" = "--docker-terug" ] || [ "$1" = "herstel" ]; then
+if [ "$1" = "--docker-terug" ] || [ "$1" = "herstel" ] || [ "$1" = "docker" ]; then
     stap "Terug naar Docker: venv-apps stoppen, containers weer starten"
     bash server/stop_venv.sh flask_app
     bash server/stop_venv.sh flask_app_login
