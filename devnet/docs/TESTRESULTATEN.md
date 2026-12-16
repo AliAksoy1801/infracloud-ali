@@ -43,6 +43,9 @@ Testomgevingen op 15/12/2026:
 | C6 | Volume tonen | `docker volume ls` / `inspect` | flask_login_data | Mountpoint `/var/lib/docker/volumes/flask_login_data/_data` | OK |
 | C7 | Database tonen | `bash labvm/show_db.sh` | gebruikers + verkorte hash | `persist_225056 … logins 3 hash 21c86388483c...` | OK |
 | C8 | Status | `bash labvm/status.sh` | 6 blokken, 2x HTTP 200 | exit 0, 2x HTTP 200, 1 gebruiker in volume | OK |
+| C9 | Niet-root + HEALTHCHECK (16/12) | `bash labvm/deploy_docker.sh` | `(healthy)`, uid ≠ 0 | beide `Up … (healthy)`; `docker exec flask-app-login id` → `uid=10001(appuser)` | OK |
+| C10 | Oude database als appuser | login oud account + `test_script…sh 10.10.20.171 50506` | 200 / 200 / 401 | oud account (uit de root-tijd) 200; nieuwe signup OK; fout wachtwoord 401; `users.db` eigenaar 10001 | OK |
+| C11 | Persistentie als appuser | `bash labvm/test_persistence.sh --volume` | 200 / 401 / 200 | 200 na redeploy, 401 na volume rm, 200 na restore | OK |
 
 ## D. Netwerk en update
 

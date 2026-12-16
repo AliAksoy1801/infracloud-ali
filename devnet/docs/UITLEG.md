@@ -137,12 +137,17 @@ bash -c 'false; echo "dit zie je wel"'            # zonder set -e gaat het gewoo
 | `COPY . .` | build | de rest van de code (behalve wat in `.dockerignore` staat) |
 | `ENV PYTHONUNBUFFERED=1` | build (geldt bij run) | Python-output meteen tonen in `docker logs` |
 | `ENV DATABASE_PATH=/app/data/users.db` | login-app | standaardpad naar de database (in het volume) |
+| `RUN useradd --uid 10001 … appuser` + `chown` | build | maakt een gewone gebruiker die eigenaar is van de code (en van `/app/data`) |
+| `USER appuser` | run | vanaf hier draait alles, ook `CMD`, **niet als root**: bij een hack heeft de aanvaller geen root-rechten in de container |
+| `HEALTHCHECK … /health` | run | Docker vraagt elke 30 s zelf `/health` op; 3x mislukt = `unhealthy` in `docker ps` (met Python, want curl zit niet in het slim-image) |
 | `EXPOSE 5050` / `5051` | documentatie | zegt op welke poort de app luistert; opent **niets** |
 | `CMD ["python", "flask_app.py"]` | **run** | het commando dat start bij `docker run` |
 
 **Build-cache:** elke regel is een laag. Wijzig ik alleen code, dan hergebruikt Docker de lagen tot en met `RUN pip install` ("CACHED") en wordt alleen `COPY . .` opnieuw gedaan. Daarom komt `requirements.txt` vóór de code.
 
 **Bouwen vs. starten:** `docker build` voert FROM/COPY/RUN/ENV uit en maakt een **image** (sjabloon, read-only). `docker run` maakt van dat image een **container** (draaiend proces met een eigen beschrijfbare laag) en voert `CMD` uit.
+
+**Niet-root en het volume:** een volume dat nog bestanden van root bevat, kan `appuser` niet beschrijven. Daarom doet `deploy_docker.sh` vóór `docker run` eenmalig `docker run --rm --user root -v flask_login_data:/app/data … chown -R 10001:10001 /app/data`. Na een `docker cp`-restore zet `test_persistence.sh` de eigenaar ook terug, want `docker cp` maakt het bestand eigendom van root. Bewijs: `sudo docker exec flask-app-login id` geeft `uid=10001(appuser)`.
 
 **`EXPOSE` vs `-p`:** `EXPOSE 5050` is alleen informatie in het image. `-p 5050:5050` (HOST:CONTAINER) maakt echt een koppeling: verkeer naar poort 5050 van de server gaat naar poort 5050 in de container. Zonder `-p` is de app van buiten de server niet bereikbaar.
 
