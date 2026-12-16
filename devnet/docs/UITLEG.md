@@ -1,7 +1,7 @@
 # UITLEG – alles wat ik moet kunnen tonen en vertellen
 
 > Waarden in deze tekst: server `cisco@10.123.0.254`, router `router-1`, buiten `Ethernet0/0`,
-> binnen `Ethernet0/1`, netwerk `10.123.0.0/24`. **`<EXT-IP>`** = IP van Ethernet0/0
+> binnen `Ethernet0/1`, netwerk `10.123.0.0/24`. **`<EXT-IP>`** (in mijn DevNet-sandbox: `10.10.20.171`) = IP van Ethernet0/0
 > (zie `show ip interface brief`). **`<ALPINE-IP>`** = IP van de Alpine-client.
 > Alle `labvm/...`-commando's start je in de map `~/infracloud-ali/devnet` op de LABVM.
 

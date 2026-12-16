@@ -5,6 +5,9 @@
 #           bv. bash test_script_flask_app_login.sh 10.123.0.254 5051
 # Let op:   dit script wist GEEN gebruikers meer (vroeger: /delete/all),
 #           zodat de persistente database intact blijft.
+# set -e: stop meteen als de app niet bereikbaar is (curl geeft dan een foutcode).
+# Een 401 bij een fout wachtwoord is GEEN fout voor curl, dus test 5 loopt gewoon.
+set -e
 HOST="${1:-127.0.0.1}"
 PORT="${2:-5051}"
 URL="http://$HOST:$PORT"

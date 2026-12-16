@@ -6,6 +6,8 @@
 # Pas hier de waarden aan als je IP-adressen of poorten anders zijn.
 # Je kan een waarde ook eenmalig overschrijven, bv.:
 #        SERVER_IP=10.10.20.50 bash labvm/deploy_docker.sh
+# Geen "set -e" hier: dit bestand bevat alleen instellingen en wordt ingelezen
+# door scripts die zelf al "set -e" gebruiken.
 # =====================================================================
 
 # --- CML Linux-server ---
