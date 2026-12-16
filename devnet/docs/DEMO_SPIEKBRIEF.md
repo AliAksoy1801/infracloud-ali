@@ -18,6 +18,7 @@ Overal waar hieronder `ssh cisco@10.123.0.254` staat: `ssh -p 2222 cisco@10.10.2
    bash labvm/deploy_docker.sh            # images gebouwd + containers draaien
    bash labvm/status.sh                   # alles groen? HTTP 200 x2
    bash labvm/test_alles.sh               # 22 OK, 0 NIET OK?
+   # of OP ubuntu-te: cd ~/infracloud-ali/devnet && git pull && bash labvm/test_alles.sh   # 19 OK
    ```
 4. Testaccount: `curl -X POST -F username=demo -F password=Demo1234! http://10.123.0.254:5051/signup/v2`
 5. Browser op LABVM/laptop: `http://<EXT-IP>:50505` en `http://<EXT-IP>:50506/login` → bladwijzers.

@@ -101,6 +101,9 @@ Routerconfiguratie: [router/router-1_nat.txt](router/router-1_nat.txt).
 Alles in één keer (alleen controleren, wijzigt niets; exitcode 0 = alles OK):
 
 ```bash
+# OP DE SERVER ubuntu-te (19 checks, extern wordt overgeslagen):
+cd ~/infracloud-ali/devnet && git pull && bash labvm/test_alles.sh
+# Op de LABVM (22 checks, ook extern via de router):
 bash labvm/test_alles.sh
 # DevNet-sandbox: SERVER_IP=10.10.20.171 SSH_PORT=2222 bash labvm/test_alles.sh
 ```

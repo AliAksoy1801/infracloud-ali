@@ -64,3 +64,4 @@ Testomgevingen op 15/12/2026:
 | D10 | Terug naar Versie 1 | idem | Versie 1 | `Versie 1`, commit 8b09e49 | OK |
 | D11 | Internet op server | `curl -I https://github.com` | 200 | alleen via proxy-tunnel (sandbox heeft geen internet voor lab-nodes) | OK (via tunnel) |
 | D12 | Alles in één script | `bash labvm/test_alles.sh` | 22 OK, exit 0 | 22 OK, 0 NIET OK, exit 0; met fout `EXT_IP`: 16 OK, 6 NIET OK, exit 1 | OK |
+| D13 | Eén script op ubuntu-te | op server: `bash labvm/test_alles.sh` | 19 OK, exit 0 | 19 OK, 0 NIET OK, exit 0; extern overgeslagen (geen hairpin NAT: `curl 10.10.20.171:50505` vanaf server = 000) | OK |
