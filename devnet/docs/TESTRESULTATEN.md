@@ -55,7 +55,7 @@ Testomgevingen op 15/12/2026:
 | D2 | Intern serveradres | `curl 10.123.0.254:5050` (op server) | Versie X | `Versie 2` (tijdens update-test), :5051/login 200 | OK |
 | D3 | Router → server | router-1: `ping 10.123.0.254` | !!!!! | 100 % (5/5) | OK |
 | D4 | Interne host → server | router-1: `telnet 10.123.0.254 5050 /source-interface Ethernet0/1` + `GET /health HTTP/1.0` (idem 5051) | HTTP 200 | 2x `HTTP/1.1 200 OK` `{"status":"ok"}` vanaf bron 10.123.0.1 | OK |
-| D4b | Interne client Alpine | client-1: `curl -s 10.123.0.254:5050 \| grep Versie` | Versie 1 | console vraagt login; wachtwoord typ je zelf | TE DOEN (zelf, 1 min) |
+| D4b | Interne client Alpine | client-1 (10.123.0.253): `wget -qO- http://10.123.0.254:5050/ \| grep Versie` en `wget -S -O /dev/null http://10.123.0.254:5051/login` | Versie 1, 200 | `Versie 1`, "Called via IP Gateway: 10.123.0.253", `HTTP/1.1 200 OK` (curl staat niet op Alpine → wget) | OK |
 | D5 | Externe client flask_app | pc: `curl http://10.10.20.171:50505` | Versie 1 | `Versie 1`, "Called via IP Gateway: 192.168.254.11" | OK |
 | D6 | Externe client login | pc: `bash flask_app_login/test_script_flask_app_login.sh 10.10.20.171 50506` | 200 / 401 | juist wachtwoord HTTP 200, fout wachtwoord HTTP 401 | OK |
 | D7 | NAT-tabel | router-1: `show ip nat translations \| include 505` | static 50505/50506 | `tcp 10.10.20.171:50505 10.123.0.254:5050 192.168.254.11:65476 …` | OK |

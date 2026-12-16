@@ -376,7 +376,7 @@ ssh cisco@10.123.0.254 'sudo docker rm -f test-app; bash ~/infracloud-ali/devnet
 ### Testen en technisch inzicht
 
 **26. Werkt via localhost maar niet extern: waar loopt het vast?**
-Stap voor stap: (1) luisteradres `ss -lntp` → `0.0.0.0` en niet `127.0.0.1`; (2) poort/`docker port`; (3) vanaf de Alpine-client `curl 10.123.0.254:5050` (werkt → probleem zit in router); (4) firewall `sudo ufw status`; (5) router `show ip nat translations`, `show running-config | include nat`, juiste inside/outside; (6) route/gateway `ip route`.
+Stap voor stap: (1) luisteradres `ss -lntp` → `0.0.0.0` en niet `127.0.0.1`; (2) poort/`docker port`; (3) vanaf de Alpine-client `wget -qO- http://10.123.0.254:5050/` (Alpine heeft geen curl) (werkt → probleem zit in router); (4) firewall `sudo ufw status`; (5) router `show ip nat translations`, `show running-config | include nat`, juiste inside/outside; (6) route/gateway `ip route`.
 *Bijvraag:* *Hoe test je zonder browser?* → `curl -v`, toont verbinding en statuscode.
 
 **27. Container niet in `docker ps`: gestopt, nooit gemaakt of gecrasht?**

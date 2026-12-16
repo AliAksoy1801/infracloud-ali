@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Testscript voor flask_app_login (curl), zoals in de les. De app moet draaien.
-# Waar:     overal waar curl staat (LABVM, CML-server, Alpine-client)
+# Waar:     overal waar curl staat (LABVM, CML-server). De Alpine-client heeft geen curl.
 # Gebruik:  bash test_script_flask_app_login.sh [host] [poort]
 #           bv. bash test_script_flask_app_login.sh 10.123.0.254 5051
 # Let op:   dit script wist GEEN gebruikers meer (vroeger: /delete/all),

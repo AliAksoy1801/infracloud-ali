@@ -29,7 +29,7 @@ Overal waar hieronder `ssh cisco@10.123.0.254` staat: `ssh -p 2222 cisco@10.10.2
 |---|---|---|---|
 | 1 | Overzicht | `bash labvm/status.sh` | T1 |
 | 2 | Code in GitHub | browser: github.com/AliAksoy1801/infracloud-ali/tree/main/devnet | – |
-| 3 | Intern testen | `curl -s 10.123.0.254:5050 \| grep Versie` | T4 (Alpine) |
+| 3 | Intern testen | `wget -qO- http://10.123.0.254:5050/ \| grep Versie` (Alpine heeft geen curl, wel wget) | T4 (Alpine) |
 | 4 | Extern testen | browser `http://<EXT-IP>:50505` + login op `:50506/login` | browser |
 | 5 | Login geldig/ongeldig | `bash flask_app_login/test_script_flask_app_login.sh 10.123.0.254 5051` | T1 |
 | 6 | NAT | `show ip nat translations` + `show ip nat statistics` | T3 |
