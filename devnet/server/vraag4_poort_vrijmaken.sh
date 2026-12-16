@@ -5,7 +5,9 @@
 #   ZONDER de andere app (flask_app_login, 5051) te onderbreken,
 #   en daarna de beginsituatie herstellen.
 # Waar:    op de server ubuntu-te
-# Starten: cd ~/infracloud-ali/devnet && bash server/vraag4_poort_vrijmaken.sh
+# Starten: cd ~/infracloud-ali/devnet && bash server/vraag4_poort_vrijmaken.sh demo
+#          bash server/vraag4_poort_vrijmaken.sh herstel        (na de demo: apps weer in Docker)
+#          (zonder woord = demo; "herstel" = hetzelfde als --docker-terug)
 #          bash server/vraag4_poort_vrijmaken.sh --snel          (zonder pauzes)
 #          bash server/vraag4_poort_vrijmaken.sh --docker-terug  (achteraf: apps weer in Docker)
 # Stappen: 0) beginsituatie: beide apps in venv
@@ -42,8 +44,13 @@ pid_op_poort() {
     sudo ss -lntp | grep ":$1 " | grep -o "pid=[0-9]*" | head -1 | cut -d= -f2
 }
 
+# "demo" = gewone demo met pauzes (eerste woord wegnemen, de rest blijft, bv. --snel)
+if [ "$1" = "demo" ]; then
+    shift
+fi
+
 # --- Extra: na de demo de apps terug in Docker zetten ---
-if [ "$1" = "--docker-terug" ]; then
+if [ "$1" = "--docker-terug" ] || [ "$1" = "herstel" ]; then
     stap "Terug naar Docker: venv-apps stoppen, containers weer starten"
     bash server/stop_venv.sh flask_app
     bash server/stop_venv.sh flask_app_login
@@ -133,4 +140,4 @@ toon "curl -s -o /dev/null -w 'login-app: HTTP %{http_code}\n' localhost:5051/lo
 echo
 echo "Klaar: beide apps draaien weer in de venv, zoals bij de start."
 echo "Login-app PID: vóór $PID_LOGIN_VOOR, nu $(pid_op_poort 5051) (zelfde = nooit onderbroken)."
-echo "Apps terug in Docker zetten: bash server/vraag4_poort_vrijmaken.sh --docker-terug"
+echo "Apps terug in Docker zetten: bash ~/infracloud-ali/devnet/server/vraag4_poort_vrijmaken.sh herstel"
