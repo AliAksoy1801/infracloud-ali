@@ -234,16 +234,32 @@ bash test_script_flask_app_login.sh 127.0.0.1 5051
 (d) *Wat doet `source config.sh`?* → Voert het uit in de **huidige** shell, zodat de variabelen beschikbaar blijven.
 
 **4. Poort van een venv-app vrijmaken voor Docker zonder de andere te storen; daarna herstellen.**
-(a)
+(a) Op ubuntu-te (`cd ~/infracloud-ali/devnet`). Beginsituatie: beide apps in venv.
 ```bash
-ssh cisco@10.123.0.254 'bash ~/infracloud-ali/devnet/server/stop_venv.sh flask_app; ss -lntp | grep 505'
-ssh cisco@10.123.0.254 'sudo docker run -d --name test-app -p 5050:5050 flask-app-image; curl -s localhost:5050 | grep Versie'
-# herstellen:
-ssh cisco@10.123.0.254 'sudo docker rm -f test-app; bash ~/infracloud-ali/devnet/server/start_venv.sh flask_app'
+# 1. PID en proces controleren VÓÓR het stoppen (stop ik wel het juiste proces?)
+cat ~/flask_run/flask_app.pid
+ps -p $(cat ~/flask_run/flask_app.pid) -o pid,cmd
+sudo ss -lntp | grep 5050                 # zelfde PID als in het PID-bestand?
+sudo ss -lntp | grep 5051                 # noteer de PID van de login-app
+# 2. ALLEEN flask_app stoppen (stopt enkel de PID uit flask_app.pid)
+bash server/stop_venv.sh flask_app
+# 3. Poort vrij?
+sudo ss -lntp | grep 5050                 # geen uitvoer = vrij
+# 4. Andere app getest: draait nog, ZELFDE PID als bij stap 1
+curl -s -o /dev/null -w "%{http_code}\n" localhost:5051/login
+sudo ss -lntp | grep 5051
+# 5. Docker op de vrije poort
+sudo docker rm -f flask-app 2>/dev/null; sudo docker run -d --name flask-app -p 5050:5050 flask-app-image
+sudo ss -lntp | grep 5050                 # nu docker-proxy
+curl -s localhost:5050 | grep Versie
+# 6. Beginsituatie herstellen
+sudo docker rm -f flask-app
+bash server/start_venv.sh flask_app
+sudo ss -lntp | grep -E ":505[01] "       # weer 2x python
 ```
-(b) Alleen 5051 luistert nog; daarna antwoordt de container op 5050; na herstel weer de venv-app.
-(c) `stop_venv.sh` stopt alleen de PID uit `flask_app.pid`; de login-app heeft een eigen PID-bestand.
-(d) *Wat als je beide op 5050 start?* → De tweede krijgt "Address already in use"/"port is already allocated".
+(b) Getest op 16/12: `flask_app.pid` = 36648 en `ps` toont `/home/cisco/venvs/flask_app/bin/python -u flask_app.py`; ss toont `python,pid=36648` op 5050. Na `stop_venv.sh`: "poort 5050 is vrij" en `grep 5050` geeft niets. Login-app: HTTP 200 en **nog steeds PID 36655** (niet onderbroken). Container: `docker-proxy` op 5050, `Versie 1`. Na herstel: 5050 `python,pid=36951` (nieuw PID), 5051 nog altijd 36655.
+(c) Elke app heeft een **eigen PID-bestand** (`~/flask_run/flask_app.pid`, `~/flask_run/flask_app_login.pid`). `stop_venv.sh flask_app` stopt alleen die ene PID, dus de login-app blijft draaien. Je controleert de PID eerst met `ps`, zodat je zeker niet een verkeerd proces stopt (een PID kan hergebruikt zijn na een reboot). Dat de login-app hetzelfde PID houdt, bewijst dat hij niet herstart is. Dat de tweede app 200 geeft, bewijst dat hij nog werkt.
+(d) *Wat als je de container start terwijl de venv-app nog draait?* → `Bind for 0.0.0.0:5050 failed: port is already allocated`. *Waarom niet `pkill python`?* → Dat stopt ALLE Python-processen, ook de login-app.
 
 **5. HTTP-aanvraag terugvinden in de log; hoe komen fouten in hetzelfde bestand?**
 (a) `curl -s localhost:5050/bestaatniet` en dan `tail -3 ~/flask_run/flask_app.log` (Docker: `sudo docker logs --tail 3 flask-app`).
