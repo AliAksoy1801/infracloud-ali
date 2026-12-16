@@ -31,6 +31,7 @@ devnet/
 ├── server/                  scripts die op de CML-server draaien
 │   ├── prep_venv.sh         software + mappen + venvs + dependencies
 │   ├── start_venv.sh <app>  één app starten met nohup, PID bewaren
+│   ├── vraag8_venv_python.sh      evaluatievraag 8 in één script (venv + juiste Python bewijzen)
 │   ├── vraag4_poort_vrijmaken.sh  evaluatievraag 4 in één script (poort vrijmaken voor Docker)
 │   ├── stop_venv.sh <app>   één app stoppen via het PID-bestand
 │   └── prep_docker.sh       Docker installeren/controleren

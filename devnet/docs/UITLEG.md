@@ -283,6 +283,7 @@ sudo ss -lntp | grep -E ":505[01] "       # weer 2x python
 (d) *Wat doet `--ff-only`?* → Alleen "vooruitspoelen"; als de server lokale wijzigingen heeft, stopt het in plaats van te mergen.
 
 **8. Venv maken; bewijzen dat je de juiste Python gebruikt.**
+**Alles in één script (op ubuntu-te):** `cd ~/infracloud-ali/devnet && bash server/vraag8_venv_python.sh` (pauze na elke stap; `--snel` = zonder). Het toont `which python3` vóór de venv (`/usr/bin/python3`), maakt `~/venvs/test_venv`, activeert, en vergelijkt `which python` en `sys.executable` met `~/venvs/test_venv/bin/python` (2x OK), toont `$VIRTUAL_ENV`, `sys.prefix` vs `sys.base_prefix` (`/usr`) en `pip -V`, doet `deactivate` (weer `/usr/bin/python3`), toont hoe mijn scripts de venv-Python rechtstreeks aanroepen, en ruimt de test-venv op. De venvs van de apps worden niet aangeraakt.
 (a) `python3 -m venv venv && source venv/bin/activate && which python && python -c "import sys; print(sys.executable)"`; op de server: `~/venvs/flask_app/bin/python -c "import sys,flask; print(sys.executable, flask.__version__)"`.
 (b) `/home/cisco/.../venv/bin/python`, niet `/usr/bin/python3`.
 (c) `activate` zet de venv-map vooraan in `$PATH`. Mijn scripts roepen direct `~/venvs/<app>/bin/python` aan: dat is hetzelfde als activeren.
