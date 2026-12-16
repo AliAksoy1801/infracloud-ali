@@ -1,8 +1,10 @@
 #!/bin/bash
 # =====================================================================
 # test_alles.sh - ALLES testen met één script (alleen controleren, niets wijzigen)
-# Waar:    LABVM of laptop (alles gaat via SSH en via het netwerk)
-# Starten: bash labvm/test_alles.sh
+# Waar:    OP DE SERVER ubuntu-te (geen SSH nodig) of op de LABVM/laptop (via SSH)
+# Starten op ubuntu-te:  cd ~/infracloud-ali/devnet && git pull && bash labvm/test_alles.sh
+#          Het script ziet zelf dat het op de server draait (IP 10.123.0.254 is van deze machine).
+# Starten op LABVM: bash labvm/test_alles.sh
 #          DevNet-sandbox: SERVER_IP=10.10.20.171 SSH_PORT=2222 bash labvm/test_alles.sh
 #          Schoollab met extern IP: EXT_IP=<extern IP router-1> bash labvm/test_alles.sh
 # Wat:     1) SSH  2) versie server = GitHub  3) containers (healthy, niet root, restart)
@@ -16,9 +18,18 @@ set -e
 cd "$(dirname "$0")/.."
 source labvm/config.sh
 
+# Draaien we op de server zelf? "hostname -I" toont alle IP-adressen van deze machine.
+OP_SERVER=nee
+if hostname -I 2>/dev/null | grep -qw "10.123.0.254"; then
+    OP_SERVER=ja
+    # remote() uit config.sh vervangen: het commando gewoon HIER uitvoeren in plaats van via SSH
+    remote() { bash -c "$*"; }
+    SERVER_IP=127.0.0.1
+fi
+
 # Extern IP van router-1: zelf invullen met EXT_IP=..., anders:
 # als we via de router SSH'en (SERVER_IP is niet het interne IP), is SERVER_IP het externe IP.
-if [ -z "$EXT_IP" ] && [ "$SERVER_IP" != "10.123.0.254" ]; then
+if [ -z "$EXT_IP" ] && [ "$OP_SERVER" = nee ] && [ "$SERVER_IP" != "10.123.0.254" ]; then
     EXT_IP="$SERVER_IP"
 fi
 
@@ -42,7 +53,10 @@ http() {
 }
 
 stap "1. SSH naar de server (zonder wachtwoord)"
-if remote true 2>/dev/null; then
+if [ "$OP_SERVER" = ja ]; then
+    echo "  info    dit script draait OP de server $(hostname) -> geen SSH nodig"
+    check "sudo zonder wachtwoord (nodig voor docker)" "ja" "$(sudo -n true 2>/dev/null && echo ja || echo nee)"
+elif remote true 2>/dev/null; then
     check "SSH met sleutel naar $SERVER (poort $SSH_PORT)" "ja" "ja"
 else
     check "SSH met sleutel naar $SERVER (poort $SSH_PORT)" "ja" "nee"
@@ -88,6 +102,11 @@ if [ -n "$EXT_IP" ]; then
     EXT_VERSIE=$(curl -s -m 10 "http://$EXT_IP:$EXT_PORT_APP/" | grep -o 'Versie [0-9]*' || true)
     check "extern dezelfde versie als op de server" "$VERSIE" "$EXT_VERSIE"
     LOGIN_URL="http://$EXT_IP:$EXT_PORT_LOGIN"
+elif [ "$OP_SERVER" = ja ]; then
+    echo "  OVERGESLAGEN: vanaf de server zelf kan je het externe IP van de router niet testen."
+    echo "  De router stuurt verkeer van binnen naar zijn eigen externe IP niet terug naar binnen"
+    echo "  (geen 'hairpin NAT'). Test extern vanaf de LABVM/laptop: curl http://<EXT-IP>:$EXT_PORT_APP"
+    LOGIN_URL="http://localhost:$PORT_LOGIN"
 else
     echo "  OVERGESLAGEN: geen extern IP. Start met EXT_IP=<IP Ethernet0/0 van router-1>"
     LOGIN_URL="http://$SERVER_IP:$PORT_LOGIN"
