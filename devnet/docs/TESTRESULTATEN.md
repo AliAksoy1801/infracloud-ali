@@ -63,3 +63,4 @@ Testomgevingen op 15/12/2026:
 | D9 | Update Versie 2 | edit + `git push` + `deploy_docker.sh` | extern Versie 2, login werkt | vóór: Versie 1 → na: `Versie 2`; commit 764fa00 = GitHub; login HTTP 200; 11 lagen CACHED | OK |
 | D10 | Terug naar Versie 1 | idem | Versie 1 | `Versie 1`, commit 8b09e49 | OK |
 | D11 | Internet op server | `curl -I https://github.com` | 200 | alleen via proxy-tunnel (sandbox heeft geen internet voor lab-nodes) | OK (via tunnel) |
+| D12 | Alles in één script | `bash labvm/test_alles.sh` | 22 OK, exit 0 | 22 OK, 0 NIET OK, exit 0; met fout `EXT_IP`: 16 OK, 6 NIET OK, exit 1 | OK |

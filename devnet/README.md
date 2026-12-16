@@ -25,6 +25,7 @@ devnet/
 │   ├── deploy_venv.sh       deployment met venv
 │   ├── deploy_docker.sh     deployment met Docker
 │   ├── status.sh            alles in één oogopslag
+│   ├── test_alles.sh        ALLES testen met één script: 22 checks, OK / NIET OK + score
 │   ├── show_db.sh           gebruikers in de database tonen (venv + container)
 │   └── test_persistence.sh  bewijs dat accounts een nieuwe deployment overleven
 ├── server/                  scripts die op de CML-server draaien
@@ -96,6 +97,15 @@ externe client --> router-1 Ethernet0/0 (extern IP):50505 --Static PAT--> 10.123
 Routerconfiguratie: [router/router-1_nat.txt](router/router-1_nat.txt).
 
 ## Testen
+
+Alles in één keer (alleen controleren, wijzigt niets; exitcode 0 = alles OK):
+
+```bash
+bash labvm/test_alles.sh
+# DevNet-sandbox: SERVER_IP=10.10.20.171 SSH_PORT=2222 bash labvm/test_alles.sh
+```
+
+Apart:
 
 ```bash
 bash labvm/status.sh

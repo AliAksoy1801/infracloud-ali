@@ -118,6 +118,11 @@ Mappen maken → `command -v git`/`command -v docker`, zo niet `apt-get install 
 - **show_db.sh**: leest `users.db` met de **sqlite3-module van Python** (de slim-image heeft geen `sqlite3`-programma). Voor de container: `docker exec -i flask-app-login python3 - /app/data/users.db`.
 - **test_persistence.sh**: account maken → `deploy_docker.sh` → inloggen werkt nog (HTTP 200). Met `--volume`: backup → `docker rm` + `docker volume rm` → inloggen faalt (401) → backup terug met `docker cp` → inloggen werkt weer.
 
+### `labvm/test_alles.sh` (alles testen met één script)
+Controleert alleen, wijzigt niets. 7 blokken, 22 checks: (1) SSH met sleutel, (2) commit op de server = GitHub, (3) per container: `running`, `healthy`, gebruiker `appuser`, restart `unless-stopped` (met `docker inspect --format`), (4) volume bestaat, gekoppeld op `/app/data`, `users.db` aanwezig, (5) HTTP 200 op localhost en op 10.123.0.254, (6) extern via de Static PAT (200 en dezelfde versie), (7) nieuwe gebruiker: juist wachtwoord 200, fout wachtwoord 401.
+Hoe het werkt: de functie `check "omschrijving" "verwacht" "gekregen"` vergelijkt en telt OK / NIET OK. Omdat de vergelijking in een `if` staat, stopt `set -e` het script niet bij een NIET OK: je ziet altijd het volledige rapport. Op het einde geeft `[ "$FOUT" -eq 0 ]` de exitcode (0 = alles OK, 1 = minstens één fout). Getest: 22 OK; met een fout extern IP: 16 OK, 6 NIET OK, exitcode 1.
+Niet automatisch: de Alpine-client (je moet daar inloggen) → `wget -qO- http://10.123.0.254:5050/ | grep Versie`.
+
 ### `set -e` in één test
 ```bash
 bash -c 'set -e; false; echo "dit zie je niet"'   # toont niets, exitcode 1
