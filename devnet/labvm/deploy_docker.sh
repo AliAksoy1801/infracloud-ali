@@ -80,6 +80,10 @@ stap "6/7 Nieuwe containers starten"
 # -p HOST:CONTAINER         : poort op de server koppelen aan poort in de container
 # -v volume:/app/data       : named volume, de database overleeft docker rm
 # -e                        : omgevingsvariabele meegeven
+# Het volume kan nog bestanden van root bevatten (oudere versie die als root draaide).
+# De container draait nu als appuser (UID 10001): maak die eigenaar van het volume.
+# Dit gebruikt het net gebouwde image, dus er is geen download nodig. Mag elke keer draaien.
+remote "sudo docker run --rm --user root -v $VOLUME_LOGIN:/app/data $IMAGE_LOGIN chown -R 10001:10001 /app/data"
 remote "sudo docker run -d --restart unless-stopped --name $CONTAINER_APP -p $PORT_APP:5050 $IMAGE_APP"
 remote "sudo docker run -d --restart unless-stopped --name $CONTAINER_LOGIN -p $PORT_LOGIN:5051 \
     -v $VOLUME_LOGIN:/app/data -e DATABASE_PATH=/app/data/users.db \
@@ -89,6 +93,8 @@ remote "sudo docker run -d --restart unless-stopped --name $CONTAINER_LOGIN -p $
 stap "7/7 Controle"
 sleep 3
 remote "sudo docker ps --filter name=flask-app"
+echo "--- gebruiker in de container (mag NIET root zijn)"
+remote "sudo docker exec $CONTAINER_LOGIN id"
 echo "--- docker port"
 remote "sudo docker port $CONTAINER_APP; sudo docker port $CONTAINER_LOGIN"
 echo "--- curl"

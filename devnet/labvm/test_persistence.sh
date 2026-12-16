@@ -62,7 +62,10 @@ bash "$SCRIPT_DIR/deploy_docker.sh" > /tmp/deploy_persist2.log 2>&1 && echo "dep
 echo "Login na volume rm: HTTP $(login)   (verwacht 401: de data is weg)"
 
 stap "B4. Backup terugzetten in het volume en container herstarten"
-remote "sudo docker cp $BACKUP $CONTAINER_LOGIN:/app/data/users.db && sudo docker restart $CONTAINER_LOGIN"
+# docker cp maakt het bestand eigendom van root -> eigenaar terugzetten naar appuser (UID 10001)
+remote "sudo docker cp $BACKUP $CONTAINER_LOGIN:/app/data/users.db \\
+    && sudo docker exec -u root $CONTAINER_LOGIN chown 10001:10001 /app/data/users.db \\
+    && sudo docker restart $CONTAINER_LOGIN"
 sleep 3
 CODE=$(login)
 if [ "$CODE" = "200" ]; then
